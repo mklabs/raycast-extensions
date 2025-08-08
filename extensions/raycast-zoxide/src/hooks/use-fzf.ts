@@ -5,17 +5,20 @@ import { base64ShellSanitize } from "@utils/misc";
 export const useFzf = (filterText: string, options?: object) => {
   options = {
     shell: true,
-    parseOutput: (args: { stdout: string; stderr?: string; error?: Error }): string => {
-      if (!args.stdout.length || args.stderr?.length) return ""; // If no specified output or error, return empty string
-      return args.stdout;
-    },
+    // parseOutput: (args: { stdout: string; stderr?: string; error?: Error }): string => {
+    //   if (!args.stdout.length || args.stderr?.length) return ""; // If no specified output or error, return empty string
+    //   return args.stdout;
+    // },
     env: {
-      PATH: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
+      // PATH: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
+      PATH: process.env.PATH,
     },
     ...options,
   };
 
-  filterText = base64ShellSanitize(makeUnfriendly(filterText));
+  // filterText = base64ShellSanitize(makeUnfriendly(filterText));
+  // filterText = base64ShellSanitize(filterText);
+  // console.log(`fzf filterText ${filterText}`);
   return useExec(
     `fzf --exact --no-sort --cycle --info=inline --layout=reverse --exit-0 --filter "${filterText}"`,
     options,

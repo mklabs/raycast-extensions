@@ -8,12 +8,17 @@ import {
   Toast,
   getPreferenceValues,
   Application,
+  closeMainWindow
 } from "@raycast/api";
 import { useCachedState, showFailureToast } from "@raycast/utils";
-import { AddFromFinderAction } from "@components/add-from-finder-action";
+// import { AddFromFinderAction } from "@components/add-from-finder-action";
 import { useZoxide } from "@hooks/use-zoxide";
 import { basename, dirname } from "path";
 import { base64ShellSanitize } from "@utils/misc";
+import { exec as nodeExec } from "child_process";
+import { promisify } from "util";
+
+const exec = promisify(nodeExec);
 
 export const SearchResult = ({ searchResult }: { searchResult: SearchResult }) => {
   const [, setRemovedKeys] = useCachedState<string[]>("removed-keys", []);
@@ -34,16 +39,40 @@ export const SearchResult = ({ searchResult }: { searchResult: SearchResult }) =
 
   const openResult = async () => {
     try {
-      await addQuery();
+      addQuery();
       open(searchResult.originalPath, openIn?.bundleId || "Finder");
     } catch (error) {
       showFailureToast(error, { title: "Failed to open folder" });
     }
   };
 
+  const openInTerminal = async () => {
+    const command = `wt -w 0 nt -d "${searchResult.originalPath}" pwsh`;
+
+    try {
+      addQuery();
+
+      await exec(command);
+
+      await showToast({
+        style: Toast.Style.Success,
+        title: "Terminal Launched",
+      });
+
+      await closeMainWindow(); 
+
+    } catch (error: any) {
+      await showToast({
+        style: Toast.Style.Failure,
+        title: "Failed to open terminal",
+        message: error.message,
+      });
+    }
+  };
+
   const removeResult = async () => {
     try {
-      await removeQuery();
+      removeQuery();
       setRemovedKeys((prev) => prev.concat([searchResult.key]));
       showToast({
         style: Toast.Style.Success,
@@ -66,6 +95,7 @@ export const SearchResult = ({ searchResult }: { searchResult: SearchResult }) =
         <ActionPanel>
           <ActionPanel.Section>
             <Action title="Open Folder" onAction={openResult} />
+            <Action title="Open In Terminal" onAction={openInTerminal} />
           </ActionPanel.Section>
           <ActionPanel.Section>
             <Action.CopyToClipboard
@@ -74,7 +104,7 @@ export const SearchResult = ({ searchResult }: { searchResult: SearchResult }) =
               shortcut={{ modifiers: ["cmd"], key: "c" }}
               content={searchResult.path}
             />
-            <AddFromFinderAction />
+            {/* <AddFromFinderAction /> */}
             {searchResult.score && (
               <Action
                 title="Remove Result"

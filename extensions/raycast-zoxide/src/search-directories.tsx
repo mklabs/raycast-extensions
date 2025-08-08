@@ -16,7 +16,7 @@ export default function Command() {
     isLoading,
     data,
     revalidate: queryZoxide,
-  } = useZoxide("query -ls", {
+  } = useZoxide(`query -ls`, {
     keepPreviousData: true,
     execute: false,
     failureToastOptions: { title: "Error querying zoxide" },
@@ -39,6 +39,7 @@ export default function Command() {
     if (!fzfResults || !fzfResults.length) return [];
     return fzfResults
       .split("\n")
+      // .split("\r\n")
       .flatMap((row: string): SearchResult | undefined => {
         const [, score, path] = row.trim().match(/^\s*([\d.]+)\s+(.*)$/) || [];
         if (!path) return; // Skip if path is not found
